@@ -1,0 +1,87 @@
+
+CREATE DATABASE library_db;
+USE library_db;
+
+-- Create books table
+CREATE TABLE books (
+    book_id INT PRIMARY KEY,
+    book_name VARCHAR(100),
+    category VARCHAR(50),
+    available_copies INT
+);
+
+-- Create members table
+CREATE TABLE members (
+    member_id INT PRIMARY KEY,
+    member_name VARCHAR(100),
+    course VARCHAR(50)
+);
+
+-- Create borrowing table
+CREATE TABLE borrowing (
+    borrow_id INT PRIMARY KEY,
+    member_id INT,
+    book_id INT,
+    borrow_date DATE,
+    return_date DATE,
+    FOREIGN KEY (member_id) REFERENCES members(member_id),
+    FOREIGN KEY (book_id) REFERENCES books(book_id)
+);
+
+-- Insert books
+INSERT INTO books VALUES
+(1, 'Python Basics', 'Programming', 4),
+(2, 'Data Science Handbook', 'Data Science', 2),
+(3, 'SQL for Beginners', 'Database', 5),
+(4, 'Machine Learning', 'AI', 3),
+(5, 'Statistics Guide', 'Mathematics', 2);
+
+-- Insert members
+INSERT INTO members VALUES
+(101, 'Aarav', 'Data Science'),
+(102, 'Riya', 'Computer Science'),
+(103, 'Meera', 'Data Science'),
+(104, 'Kabir', 'Computer Science');
+
+-- Insert borrowing records
+INSERT INTO borrowing VALUES
+(1, 101, 1, '2026-12-01', '2026-12-10'),
+(2, 102, 2, '2026-12-02', NULL),
+(3, 103, 3, '2026-12-03', '2026-12-08'),
+(4, 101, 4, '2026-12-05', NULL),
+(5, 104, 1, '2026-12-06', NULL);
+
+-- 1. Display all books
+SELECT * FROM books;
+
+-- 2. Display all members
+SELECT * FROM members;
+
+-- 3. Show who borrowed which book
+SELECT m.member_name, b.book_name, br.borrow_date
+FROM borrowing br
+JOIN members m ON br.member_id = m.member_id
+JOIN books b ON br.book_id = b.book_id;
+
+-- 4. Find books not yet returned
+SELECT m.member_name, b.book_name, br.borrow_date
+FROM borrowing br
+JOIN members m ON br.member_id = m.member_id
+JOIN books b ON br.book_id = b.book_id
+WHERE br.return_date IS NULL;
+
+-- 5. Find most borrowed books
+SELECT b.book_name, COUNT(*) AS borrow_count
+FROM borrowing br
+JOIN books b ON br.book_id = b.book_id
+GROUP BY b.book_id, b.book_name
+ORDER BY borrow_count DESC;
+
+-- 6. Count members by course
+SELECT course, COUNT(*) AS total_members
+FROM members
+GROUP BY course;
+
+-- 7. Find books with fewer than 3 available copies
+SELECT * FROM books
+WHERE available_copies < 3;
